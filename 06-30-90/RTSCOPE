@@ -1,0 +1,17 @@
+# Generate rtscope hex file for burning eprom.  Add bootstrap code.
+
+rtscope.obj: rtscope.asm
+	masm /Mx /C /L rtscope.asm;
+
+rtscope.lnk: rtscope.obj
+        xlink86 rtscope.obj to rtscope.lnk nosort
+
+rtscope.abs: rtscope.lnk rtalloc.cmd
+	xloc86 @rtalloc.cmd
+
+rtscope.hex: rtscope.abs
+	prom86 rtscope.abs to rtscope.hex ad(0F0000h,0FFFFFh) hex
+
+
+
+

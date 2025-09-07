@@ -1,0 +1,20 @@
+;
+;  ram.loc  --  ram addresses used by BSP
+;
+; This file contains the RAM mapping for our
+; application on the uMAC 6000 board.  The addresses
+; given here are absolute.
+
+; global variable area is located @ paragraph 40 H from the base of 0000h
+; and ends at 1000:FFFF ( this allows 124 Kb of global area )
+; Vrtx workspace is located @ seg 2000:0000 and ends @ 2800:FFFF 
+; this gives us 96 Kb of stack and workspace for VRTX
+; Rtscope ( if present ) is allocated the upper 64 Kb, From 3000:8000
+; to 3000:FFFF. If rtscope is not present this space is available to the
+; user / programmer. 
+
+DB_wspace      EQU    03400h
+VRTX32_ws_seg  EQU    02000h
+VRTX_seg       EQU    0A000h 
+RTSCOPE_seg    EQU    0F000h
+

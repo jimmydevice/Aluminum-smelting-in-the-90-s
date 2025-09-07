@@ -1,0 +1,76 @@
+	        
+# Filename: UMAC.MAK
+# Realtime Engineering, Goldendale Wa. 98620 (509) 773-3796
+# Generate embedded application using PACLIB C floating point alternate
+# math library. For the Umac 6000 at EMC COMALCO, Bell Bay TAS.
+# Default memory model in STARTUP.ASM is large model.
+# Modify STARTUP.ASM if a different memory model is used. ( don't try it )
+
+model=L
+
+# Compile EMC source code
+
+mca.obj:  mca.c
+        cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Fomca.obj mca.c
+
+mcbb.obj:  mcbb.c
+        cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Fomcbb.obj mcbb.c
+
+mcpanel.obj:  mcpanel.c
+        cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Fomcpanel.obj mcpanel.c
+
+mcc.obj:  mcc.c
+        cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Fomcc.obj mcc.c 
+
+mcd.obj:  mcd.c
+        cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Fomcd.obj mcd.c 
+
+hbal_pc.obj:  hbal_pc.c
+        cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Fohbal_pc.obj hbal_pc.c 
+
+mce.obj:  mce.c
+        cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Fomce.obj mce.c
+
+mcf.obj:  mcf.c
+        cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Fomcf.obj mcf.c
+
+mcg.obj:  mcg.c
+        cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Fomcg.obj mcg.c
+
+printf.obj:  printf.c
+        cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Foprintf.obj printf.c
+
+# diag.obj:  diag.c
+#         cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Fodiag.obj diag.c
+
+# Compile "UMAC" handler source
+handlers.obj: handlers.c
+	cl /c /Gs /Fc /Zp /Od /FPa /Alfu /Fohandlers.obj handlers.c
+
+# Assemble start-up source 
+
+startup.obj: startup.asm drivers.asm 80188.inc 8259.inc 8254.inc 8251.inc 88681.inc 7210.inc 8255.inc 6242.inc ad574.inc 
+	masm /Mx /C /L startup.asm;
+
+# Link object files and library file LLIBCA.SSI ( LARGE default this project ).
+
+main.lnk: startup.obj mcpanel.obj mcd.obj mce.obj mca.obj mcg.obj mcc.obj hbal_pc.obj mcf.obj handlers.obj printf.obj 
+        xlink86 @bxlink.cmd
+
+# Locate program to absolute addresses.
+
+main.abs: main.lnk allocate.cmd
+	xloc86 @allocate.cmd
+
+# Generate application hex file for burning eprom.
+# Warning 4 is benign and may be ignored.
+
+main.hex: main.abs
+	prom86 main.abs to main.hex ad(0A0000h,0BFFFFh) ID EA ONE hex
+
+main1.hex: main.hex
+	type main.hex | split1 > main1.hex
+
+main2.hex: main.hex
+	type main.hex | split2 > main2.hex
+
